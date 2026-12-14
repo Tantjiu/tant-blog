@@ -1,3 +1,15 @@
+---
+title: "git 上传文件出错"
+date: 2022-09-11
+categories:
+  - "架构与实战"
+  - "实战踩坑"
+  - "技术问题"
+tags:
+  - "踩坑记录"
+  - "问题排查"
+  - "Git"
+---
 # git上传文件出错[rejected] master -> master (fetch first) error: failed to push some refs to '
 
 用git上传文件的时候遇到的一些问题

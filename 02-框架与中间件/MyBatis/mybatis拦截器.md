@@ -1,3 +1,14 @@
+---
+title: "mybatis拦截器"
+date: 2022-09-11
+categories:
+  - "框架与中间件"
+  - "MyBatis"
+tags:
+  - "MyBatis"
+  - "持久层"
+  - "拦截器"
+---
 # mybatis拦截器
 
 ## 一. 介绍

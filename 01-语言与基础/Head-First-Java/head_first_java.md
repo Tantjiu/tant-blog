@@ -1,3 +1,14 @@
+---
+title: "Head First JAVA"
+date: 2023-12-26
+categories:
+  - "语言与基础"
+  - "Head First Java"
+tags:
+  - "Java"
+  - "面向对象"
+  - "读书笔记"
+---
 # Head First JAVA
 
 ## 一 、进入java世界

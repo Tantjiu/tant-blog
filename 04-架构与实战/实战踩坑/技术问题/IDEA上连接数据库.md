@@ -1,3 +1,16 @@
+---
+title: "IDEA 上连接数据库"
+date: 2022-09-11
+categories:
+  - "架构与实战"
+  - "实战踩坑"
+  - "技术问题"
+tags:
+  - "踩坑记录"
+  - "问题排查"
+  - "IDEA"
+  - "MySQL"
+---
 # Access denied for user ''@'localhost' (using password: NO)
 
 idea启动sql连接远程数据库时发生错误：

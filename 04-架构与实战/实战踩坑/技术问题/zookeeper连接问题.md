@@ -1,3 +1,15 @@
+---
+title: "zookeeper 连接问题"
+date: 2022-09-11
+categories:
+  - "架构与实战"
+  - "实战踩坑"
+  - "技术问题"
+tags:
+  - "踩坑记录"
+  - "问题排查"
+  - "ZooKeeper"
+---
 # zookeeper not connected
 
 SpringBoot + dubbo启动时，连接zookeeper出现问题:zookeeper not connected

@@ -1,3 +1,15 @@
+---
+title: "Mysql 写入数据错误"
+date: 2022-09-11
+categories:
+  - "架构与实战"
+  - "实战踩坑"
+  - "技术问题"
+tags:
+  - "踩坑记录"
+  - "问题排查"
+  - "MySQL"
+---
 # Duplicate entry 'XXX' for key 'XXX'
 
 数据库表索引类型设置问题导致，这是unique索引或约束：数据库表中的每一条数据唯一。

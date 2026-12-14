@@ -1,3 +1,15 @@
+---
+title: "mybatis 配置文件"
+date: 2022-09-11
+categories:
+  - "架构与实战"
+  - "实战踩坑"
+  - "技术问题"
+tags:
+  - "踩坑记录"
+  - "问题排查"
+  - "MyBatis"
+---
 # **Invalid** **bound** **statement** not found
 
 两种原因：

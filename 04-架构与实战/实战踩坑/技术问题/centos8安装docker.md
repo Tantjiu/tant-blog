@@ -1,3 +1,17 @@
+---
+title: "centos8 安装 docker"
+date: 2022-09-11
+categories:
+  - "架构与实战"
+  - "实战踩坑"
+  - "技术问题"
+tags:
+  - "踩坑记录"
+  - "问题排查"
+  - "Docker"
+  - "Linux"
+  - "CentOS"
+---
 # centos8安装docker
 
 首先安装 安装 yum-utils 为了使用 yum-config-manager 命令

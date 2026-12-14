@@ -1,3 +1,13 @@
+---
+title: "一 ES简要介绍"
+date: 2022-09-11
+categories:
+  - "框架与中间件"
+  - "ElasticSearch"
+tags:
+  - "ElasticSearch"
+  - "搜索引擎"
+---
 # 	一 ES简要介绍
 
 ## 1.1 概述
