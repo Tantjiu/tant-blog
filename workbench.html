@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>写作工作台 · tant-blog</title>
+<style>
+:root{
+  --bg:#f5f2ec; --panel:#ffffff; --panel-2:#faf8f4; --ink:#1e2328; --muted:#6b7280; --faint:#98a1ab;
+  --line:#e6e1d7; --line-strong:#cfc8bb;
+  --accent:#0f766e; --accent-2:#0b5f59; --accent-weak:#e4f2ef;
+  --done:#15803d; --done-bg:#e6f3ea;
+  --short:#1d4ed8; --short-bg:#e7eefc;
+  --skeleton:#b45309; --skeleton-bg:#fbefdc;
+  --empty:#64748b; --empty-bg:#edf0f4;
+  --shadow:0 1px 2px rgba(20,24,28,.04), 0 10px 28px rgba(20,24,28,.06);
+  --radius:16px;
+  --mono:"JetBrains Mono","Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#101417; --panel:#181d21; --panel-2:#1d2328; --ink:#e7eaed; --muted:#9aa5af; --faint:#6f7a85;
+  --line:#2a3239; --line-strong:#3d4852;
+  --accent:#2dd4bf; --accent-2:#5eead4; --accent-weak:#11312e;
+  --done:#4ade80; --done-bg:#143020;
+  --short:#7fa8ff; --short-bg:#182742;
+  --skeleton:#fbbf24; --skeleton-bg:#33270f;
+  --empty:#94a3b8; --empty-bg:#242c34;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:14.5px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(ellipse 900px 420px at 12% -8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
+  background-repeat:no-repeat;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit}
+code{font-family:var(--mono)}
+.page{max-width:1180px;margin:0 auto;padding:0 24px 72px}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb, var(--bg) 90%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.02em;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:6px}
+.brand-sub{font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub b{color:var(--ink);font-weight:650}
+.top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.branch-chip{font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line);background:var(--panel);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.ghost-btn{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;transition:all .15s}
+.ghost-btn:hover{color:var(--ink);border-color:var(--line-strong)}
+.ghost-btn svg{width:14px;height:14px}
+html[data-theme="light"] .icon-sun{display:none}
+html[data-theme="dark"] .icon-moon{display:none}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.18fr .82fr;gap:36px;align-items:center;padding:52px 0 42px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px;font-weight:600}
+.hero h1{font-size:clamp(34px,4.8vw,54px);line-height:1.14;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{margin:0;color:var(--muted);font-size:15.5px;line-height:1.85;max-width:600px}
+.lede strong{color:var(--ink);font-weight:650}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;font-size:12.5px;color:var(--muted)}
+.hero-meta span{display:inline-flex;align-items:center;gap:7px}
+.hero-meta span::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--faint)}
+.hero-meta span:first-child::before{display:none}
+.overview-card{display:flex;align-items:center;gap:26px;padding:26px 28px}
+.ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative;transition:background .4s}
+.ring-center{width:108px;height:108px;border-radius:50%;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.ring-center strong{font-size:27px;line-height:1.1;letter-spacing:-.02em}
+.ring-center span{font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;flex:1;min-width:0}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.legend-item i{width:9px;height:9px;border-radius:3px;flex:none}
+.legend-item b{color:var(--ink);font-family:var(--mono);font-weight:650;margin-left:auto;padding-left:8px}
+.legend-item.c-done i{background:var(--done)}
+.legend-item.c-short i{background:var(--short)}
+.legend-item.c-skeleton i{background:var(--skeleton)}
+.legend-item.c-empty i{background:transparent;border:1.5px dashed var(--empty)}
+
+/* ---------- shared ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:46px 0 16px}
+.sec-head h2{font-size:23px;letter-spacing:-.01em;margin:0;font-weight:750;display:flex;align-items:center;gap:12px}
+.sec-idx{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--accent);letter-spacing:.08em;padding-top:4px}
+.sec-head p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.7;max-width:760px}
+.sec-tools{display:flex;align-items:center;gap:10px}
+.text-btn{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 6px;border-radius:6px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-strong)}
+.text-btn:hover{color:var(--ink)}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:650;line-height:1;padding:3px 7px;border-radius:5px;white-space:nowrap}
+.badge.done{color:var(--done);background:var(--done-bg)}
+.badge.short{color:var(--short);background:var(--short-bg)}
+.badge.skeleton{color:var(--skeleton);background:var(--skeleton-bg)}
+.badge.empty{color:var(--empty);background:var(--empty-bg)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.dot.done{background:var(--done)}
+.dot.short{background:var(--short)}
+.dot.skeleton{background:var(--skeleton)}
+.dot.empty{background:transparent;border:1.5px dashed var(--empty)}
+
+/* ---------- next step ---------- */
+.next-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+.next-primary{position:relative;overflow:hidden;min-height:360px;border-radius:18px;padding:30px 32px 28px;color:#eef7f5;background:linear-gradient(150deg,#11524b 0%,#0c3833 58%,#092a27 100%);box-shadow:0 18px 40px rgba(9,42,39,.28);display:flex;flex-direction:column}
+.next-primary::after{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(94,234,212,.22),transparent 68%);pointer-events:none}
+.np-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:#8fe3d5;position:relative;z-index:1}
+.np-top .sep{opacity:.45}
+.np-top .np-stage{color:rgba(238,247,245,.72);letter-spacing:.02em}
+.next-primary h3{font-size:clamp(21px,2.4vw,27px);line-height:1.35;margin:14px 0 10px;color:#fff;font-weight:750;position:relative;z-index:1;letter-spacing:-.01em}
+.next-primary > p{margin:0;color:rgba(238,247,245,.78);font-size:14.5px;line-height:1.85;position:relative;z-index:1;max-width:560px}
+.np-outline{position:relative;z-index:1;margin-top:18px;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:13px 16px 12px}
+.np-outline-title{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:#8fe3d5;text-transform:uppercase;margin-bottom:6px}
+.np-outline ul{margin:0;padding-left:17px}
+.np-outline li{font-size:13.5px;line-height:1.8;color:rgba(238,247,245,.86)}
+.np-outline li::marker{color:#5ec8b9}
+.np-files{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.np-file{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:12.5px;color:rgba(238,247,245,.9);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:7px 11px;width:fit-content;max-width:100%}
+.np-file .fname{font-weight:600;overflow-wrap:anywhere}
+.np-file .fpath{font-family:var(--mono);font-size:11px;color:rgba(238,247,245,.55);overflow-wrap:anywhere}
+.np-file .badge{background:rgba(255,255,255,.14);color:#d9fff8}
+.np-file a{color:#8fe3d5;font-size:12px;white-space:nowrap}
+.np-file.new{border-style:dashed;background:transparent}
+.np-backlog{position:relative;z-index:1;margin-top:12px;font-size:13px}
+.np-backlog summary{cursor:pointer;color:#8fe3d5;width:fit-content}
+.np-backlog ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:5px}
+.np-backlog li{display:flex;align-items:center;gap:8px;color:rgba(238,247,245,.8);font-size:12.5px}
+.np-actions{position:relative;z-index:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:22px}
+.btn-solid{border:none;cursor:pointer;font-size:13.5px;font-weight:650;color:#0b3b36;background:#eafaf5;padding:9px 16px;border-radius:9px;transition:transform .12s,background .15s}
+.btn-solid:hover{background:#fff;transform:translateY(-1px)}
+.btn-outline{border:1px solid rgba(255,255,255,.28);background:transparent;color:#e6f7f3;font-size:13px;padding:8px 14px;border-radius:9px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-outline:hover{background:rgba(255,255,255,.09);text-decoration:none}
+.next-list{padding:20px 22px;display:flex;flex-direction:column}
+.nl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.nl-head h3{margin:0;font-size:14px;font-weight:700;letter-spacing:.01em}
+.nl-head span{font-size:11.5px;color:var(--faint);font-family:var(--mono)}
+.next-queue{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}
+.next-queue li{display:flex;gap:11px;align-items:flex-start;padding:10px 8px;border-radius:9px;border-bottom:1px dashed var(--line);transition:background .15s}
+.next-queue li:last-child{border-bottom:none}
+.next-queue li.is-current{background:var(--accent-weak)}
+.q-idx{font-family:var(--mono);font-size:11px;color:var(--faint);width:18px;flex:none;padding-top:3px}
+.is-current .q-idx{color:var(--accent);font-weight:700}
+.q-body{flex:1;min-width:0}
+.q-title{display:block;font-size:13.5px;line-height:1.55;font-weight:600;color:var(--ink)}
+.q-stage{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+li.is-done .q-title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong);font-weight:500}
+li.is-done .q-idx{color:var(--done)}
+.q-tag{font-family:var(--mono);font-size:10.5px;color:var(--accent);background:var(--accent-weak);padding:2px 6px;border-radius:5px;margin-left:6px;font-weight:600;white-space:nowrap}
+.next-queue li.queue-more{display:block;border-bottom:none;padding:9px 8px 2px 37px;font-size:12px;color:var(--faint);line-height:1.6}
+.task-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line-strong);background:transparent;cursor:pointer;flex:none;margin-top:1px;padding:0;display:grid;place-items:center;transition:all .15s}
+.task-check:hover{border-color:var(--accent)}
+.task-check.checked{background:var(--accent);border-color:var(--accent)}
+.task-check.checked::after{content:"";width:4px;height:8px;border:solid var(--panel);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+
+/* ---------- category board ---------- */
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cat-card{padding:16px 18px;cursor:pointer;transition:transform .15s,border-color .15s;text-align:left;font:inherit;color:inherit}
+.cat-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.cat-card.is-active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.cat-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cat-name{font-size:13.5px;font-weight:650;letter-spacing:.01em}
+.cat-num{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.cat-num b{color:var(--ink);font-weight:650}
+.stack{height:6px;border-radius:4px;overflow:hidden;display:flex;background:var(--empty-bg);gap:1px}
+.stack span{display:block;height:100%}
+.stack .s-done{background:var(--done)}
+.stack .s-short{background:var(--short)}
+.stack .s-skeleton{background:var(--skeleton)}
+.stack .s-empty{background:repeating-linear-gradient(45deg,var(--empty) 0 3px,transparent 3px 6px);opacity:.55}
+.cat-sub{margin-top:9px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.cat-sub em{font-style:normal;color:var(--ink);font-weight:600}
+
+/* ---------- toolbar & notes ---------- */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 13px;margin-bottom:12px}
+.tabs{display:flex;gap:3px;flex-wrap:wrap}
+.tab{border:none;background:transparent;padding:7px 11px;border-radius:8px;font-size:13px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.tab b{font-family:var(--mono);font-size:11px;font-weight:600;opacity:.85}
+.tab:hover{color:var(--ink);background:var(--panel-2)}
+.tab.is-active{background:var(--ink);color:var(--bg)}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--panel-2);height:34px;transition:border-color .15s}
+.search:focus-within{border-color:var(--accent)}
+.search svg{width:14px;height:14px;color:var(--faint);flex:none}
+.search input{border:none;outline:none;background:transparent;color:var(--ink);font:inherit;font-size:13px;width:190px}
+.search input::placeholder{color:var(--faint)}
+select{height:34px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--ink);font:inherit;font-size:12.5px;padding:0 7px;cursor:pointer;outline:none}
+select:focus{border-color:var(--accent)}
+.shown-count{font-size:12px;color:var(--faint);margin:0 2px 8px;font-family:var(--mono)}
+.notes-list{display:flex;flex-direction:column;gap:7px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.note.open{border-color:var(--line-strong);box-shadow:var(--shadow)}
+.note-main{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 16px;background:transparent;border:none;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.note-main:hover .note-title{color:var(--accent)}
+.note-info{min-width:0}
+.note-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.note-title{font-size:14.5px;font-weight:600;line-height:1.45;transition:color .15s;overflow-wrap:anywhere}
+.note-path{display:block;font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:2px;overflow-wrap:anywhere}
+.note-meta{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted);white-space:nowrap}
+.note-date{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.note-words{font-family:var(--mono);font-size:11.5px;min-width:62px;text-align:right}
+.note-arrow{color:var(--faint);display:inline-flex;transition:transform .18s}
+.note.open .note-arrow{transform:rotate(180deg)}
+.note-detail{border-top:1px solid var(--line);background:var(--panel-2);padding:14px 16px 16px 36px}
+.detail-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px}
+.d-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 6px}
+.d-label + .d-label{margin-top:14px}
+.outline-list{margin:0;padding-left:17px}
+.outline-list li{font-size:13px;line-height:1.8;color:var(--muted)}
+.outline-list li.more{list-style:none;margin-left:-17px;color:var(--faint);font-size:12px}
+.d-empty{margin:0;font-size:13px;color:var(--muted);line-height:1.75}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:11.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+.path-code{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 9px;overflow-wrap:anywhere;line-height:1.55}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mini-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:all .15s}
+.mini-btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.mini-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-theme="dark"] .mini-btn.primary{color:#08201e}
+.mini-btn.primary:hover{filter:brightness(1.06);color:#fff}
+html[data-theme="dark"] .mini-btn.primary:hover{color:#08201e}
+.empty-state{padding:44px 20px;text-align:center;color:var(--muted);font-size:13.5px;border:1px dashed var(--line-strong);border-radius:12px;background:var(--panel-2)}
+
+/* ---------- roadmap ---------- */
+.stages{display:flex;flex-direction:column;gap:10px}
+details.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .15s}
+details.stage[open]{border-color:var(--line-strong);box-shadow:var(--shadow)}
+details.stage > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 20px;user-select:none}
+details.stage > summary::-webkit-details-marker{display:none}
+details.stage > summary:hover{background:var(--panel-2)}
+.stage-num{width:34px;height:34px;border-radius:50%;background:var(--accent-weak);color:var(--accent);display:grid;place-items:center;font-weight:750;font-size:14.5px;flex:none}
+.stage-info{flex:1;min-width:0}
+.stage-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15.5px;font-weight:700;letter-spacing:.005em}
+.stage-theme{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.stage-cur{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-weak);padding:2px 7px;border-radius:999px;letter-spacing:.03em}
+.stage-prog{display:flex;flex-direction:column;gap:4px;width:124px;flex:none}
+.stage-prog-bar{height:4px;border-radius:3px;background:var(--empty-bg);overflow:hidden}
+.stage-prog-bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .25s}
+.stage-prog-txt{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:right}
+.stage-chev{color:var(--faint);display:inline-flex;transition:transform .2s;flex:none}
+details.stage[open] .stage-chev{transform:rotate(180deg)}
+.stage-body{padding:2px 20px 18px 68px}
+.exit-line{font-size:12.5px;color:var(--muted);background:var(--panel-2);border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 12px;margin:0 0 10px;line-height:1.7}
+.exit-line b{color:var(--ink);font-weight:650}
+.task{display:flex;align-items:flex-start;gap:10px;padding:7px 0}
+.task-main{flex:1;min-width:0}
+.task-text{font-size:13.5px;line-height:1.65;color:var(--ink)}
+.task.is-done .task-text{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+.kind{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:600;color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);padding:1px 5px;border-radius:4px;margin-right:6px;vertical-align:1px;letter-spacing:.02em}
+.chips{display:inline-flex;flex-wrap:wrap;gap:5px;margin-left:7px;vertical-align:1px}
+.fchip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px 1px 6px;background:var(--panel-2);white-space:nowrap;transition:all .15s}
+.fchip:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
+.fchip .dot{width:6px;height:6px}
+.stage-note{font-size:12px;color:var(--faint);margin:10px 0 0;line-height:1.7}
+
+/* ---------- quiz ---------- */
+.quiz-lead{font-size:13px;color:var(--muted);margin:-4px 0 16px;line-height:1.75}
+.quiz-group{margin-bottom:20px}
+.quiz-group h3{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;letter-spacing:.02em;margin:0 0 9px;color:var(--ink)}
+.quiz-group h3 span{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--faint)}
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+details.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .15s}
+details.q[open]{border-color:var(--line-strong)}
+details.q summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:11px 14px;font-size:13.5px;line-height:1.65}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary:hover{background:var(--panel-2)}
+.q-num{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--accent);flex:none;margin-top:3px}
+.q-q{flex:1;min-width:0}
+.q-q code, .q-a code{font-size:12px;background:var(--empty-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.q-hint{font-family:var(--mono);font-size:10px;color:var(--faint);flex:none;margin-top:4px;opacity:0;transition:opacity .15s}
+details.q summary:hover .q-hint{opacity:1}
+details.q[open] .q-hint{display:none}
+.q-a{margin:0 14px 12px 34px;padding-top:9px;border-top:1px dashed var(--line);font-size:13px;line-height:1.8;color:var(--muted)}
+
+/* ---------- footer & toast ---------- */
+.footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--faint);line-height:1.9}
+.footer p{margin:0 0 5px;max-width:940px}
+.footer code{font-size:11.5px;color:var(--muted);background:var(--empty-bg);padding:1px 5px;border-radius:4px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);background:var(--ink);color:var(--bg);font-size:13px;padding:9px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:all .2s;z-index:60;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;gap:26px;padding:36px 0 30px}
+  .overview-card{max-width:520px}
+  .next-grid{grid-template-columns:1fr}
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
+  .detail-grid{grid-template-columns:1fr;gap:16px}
+}
+@media (max-width:640px){
+  .page{padding:0 16px 56px}
+  .topbar-in{padding:10px 16px}
+  .brand-sub{display:none}
+  .overview-card{flex-direction:column;align-items:flex-start;gap:18px}
+  .legend{width:100%}
+  .note-meta{display:none}
+  .q-grid{grid-template-columns:1fr}
+  .stage-prog{display:none}
+  .stage-body{padding:2px 16px 16px 16px}
+  .next-primary{padding:24px 22px}
+  .search input{width:150px}
+  .toolbar{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark">tant</span>
+      <span class="brand-sub">blog · <b>写作工作台</b></span>
+    </div>
+    <div class="top-actions">
+      <span class="branch-chip" id="branchChip">…</span>
+      <button id="themeBtn" class="ghost-btn" type="button" aria-label="切换深浅色主题">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span id="themeLabel">深色</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Local Writing Workbench · 本地写作工作台</p>
+      <h1>今天写什么，<em>一眼看清。</em></h1>
+      <p class="lede">
+        扫描 tant-blog 里的 <strong id="heroTotal">— 篇</strong>笔记，分成「成稿 / 短篇 / 仅骨架 / 未开始」四档；
+        再按 ROADMAP 的阶段顺序与准出条件，替你排出<strong>下一步该写哪一篇</strong>。
+      </p>
+      <div class="hero-meta">
+        <span id="heroCats">— 个分类</span>
+        <span id="heroProse">正文约 — 字</span>
+        <span>数据更新于 <b id="heroGen">—</b></span>
+      </div>
+    </div>
+    <div class="card overview-card">
+      <div class="ring" id="statusRing">
+        <div class="ring-center">
+          <strong id="ringPct">—</strong>
+          <span>成稿率</span>
+        </div>
+      </div>
+      <div class="legend" id="heroLegend"></div>
+    </div>
+  </section>
+
+  <section id="next">
+    <div class="sec-head">
+      <div>
+        <h2><span class="sec-idx">01</span>下一步该写什么</h2>
+        <p>排序依据：ROADMAP 阶段顺序与「准出」条件，优先满足当前阶段的硬性关口，再进入下一阶段产出。勾掉一项，推荐会自动往下走。</p>
+      </div>
+    </div>
+    <div class="next-grid">
+      <article class="next-primary" id="nextPrimary"></article>
+      <div class="card next-list">
+        <div class="nl-head">
+          <h3>写作队列</h3>
+          <span id="queueStat">—</span>
+        </div>
+        <ol class="next-queue" id="nextQueue"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="board">
+    <div class="sec-head">
+      <div>
+        <h2><span class="sec-idx">02</span>写作盘点</h2>
+        <p>按分类看存量：实心为成稿，短篇与骨架是写了但还薄的，斜纹是只建了空文档的。点分类卡片可直接筛选下方笔记。</p>
+      </div>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </section>
+
+  <section id="notes">
+    <div class="sec-head">
+      <div>
+        <h2><span class="sec-idx">03</span>全部笔记</h2>
+        <p>默认「待写优先」排序。点击任意一行展开已有提纲与标签，可直接打开 Markdown 或复制路径。</p>
+      </div>
+    </div>
+    <div class="card toolbar">
+      <div class="tabs" id="statusTabs" role="tablist" aria-label="按状态筛选"></div>
+      <div class="tools">
+        <label class="search" aria-label="搜索笔记">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+          <input id="searchInput" type="search" placeholder="搜索标题、标签或路径…" autocomplete="off">
+        </label>
+        <select id="catSelect" aria-label="按分类筛选"></select>
+        <select id="sortSelect" aria-label="排序方式">
+          <option value="status">待写优先</option>
+          <option value="words">字数从多到少</option>
+          <option value="date">日期从新到旧</option>
+          <option value="category">按分类归拢</option>
+        </select>
+      </div>
+    </div>
+    <p class="shown-count" id="shownCount"></p>
+    <div class="notes-list" id="notesList"></div>
+    <div class="empty-state" id="emptyState" hidden>没有符合条件的笔记，换个关键词或筛选条件试试。</div>
+  </section>
+
+  <section id="roadmap">
+    <div class="sec-head">
+      <div>
+        <h2><span class="sec-idx">04</span>学习路线与产出</h2>
+        <p>内容来自 ROADMAP.md。每项产出右侧的小标签会实时对照仓库文件状态（成稿 / 短篇 / 仅骨架 / 未开始）；勾选只存在浏览器本地，不会回写 ROADMAP.md。</p>
+      </div>
+      <div class="sec-tools">
+        <button class="text-btn" type="button" data-reset-checks>清空本地勾选</button>
+      </div>
+    </div>
+    <div class="stages" id="stageList"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head">
+      <div>
+        <h2><span class="sec-idx">05</span>阶段一 · 自检 30 题</h2>
+        <p>闭卷 40 分钟作答：先自己回答，再点开看要点。<b>≥25 题</b> 直接进阶段二，<b>18–24 题</b> 只补答错的，<b>&lt;18 题</b> 留在阶段一继续补。</p>
+      </div>
+    </div>
+    <div id="quizBody"></div>
+  </section>
+
+  <footer class="footer">
+    <p><b>状态判定规则</b>（正文字数 = 去掉标题与代码块后的非空白字符）：<code>未开始</code> = front-matter 标了 <code>draft: true</code>；<code>仅骨架</code> = 非 draft 且正文 &lt; 30 字；<code>短篇</code> = 30–299 字；<code>成稿</code> = ≥ 300 字。这是机械分档，短篇里也有写完整的小踩坑记录，最终以你自己判断为准。</p>
+    <p><b>本地数据</b>：勾选状态与主题偏好保存在浏览器 localStorage，换浏览器不同步。<b>刷新数据</b>：在仓库根目录执行 <code>python tools/build_workbench.py</code> 重新扫描生成 <code>workbench.html</code>。</p>
+    <p>生成时间 <span id="footGen">—</span> · 分支 <span id="footBranch">—</span> · 本地静态页面，不联网、不上传任何内容。</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script id="wb-data" type="application/json">{"generatedAt":"2026-12-24 16:57","branch":"feature/blog-taxonomy","notes":[{"path":"01-语言与基础/Effective-Java/02-创建和销毁对象.md","title":"Effective Java","date":"2023-06-25","draft":false,"status":"skeleton","prose":12,"chars":60,"headings":["Effective Java","一、引言与简介","二、创建和销毁对象","1. 使用静态方法代替构造器"],"headingCount":4,"tags":["Java","Effective Java","读书笔记"],"category":"01-语言与基础","group":"Effective-Java"},{"path":"01-语言与基础/Effective-Java/05-泛型.md","title":"五、泛型","date":"2023-07-31","draft":false,"status":"done","prose":320,"chars":554,"headings":["五、泛型","26 不要使用原生态类型","27 消除非受检的警告","28 集合优于数组"],"headingCount":4,"tags":["Java","Effective Java","读书笔记"],"category":"01-语言与基础","group":"Effective-Java"},{"path":"01-语言与基础/Head-First-Java/head_first_java.md","title":"Head First JAVA","date":"2023-12-26","draft":false,"status":"short","prose":247,"chars":399,"headings":["Head First JAVA","一 、进入java世界","二、类与对象","三、认识变量","四、对象的行为","五、超强力的方法","六、使用java函数库","七、对象村的优质生活","八、深入多态","九、对象的前世今生","十、数字很重要","十一、有风险的行为","十二、保存对象"],"headingCount":13,"tags":["Java","面向对象","读书笔记"],"category":"01-语言与基础","group":"Head-First-Java"},{"path":"01-语言与基础/Java并发编程/00-01.md","title":"一、简介","date":"2023-09-11","draft":false,"status":"short","prose":153,"chars":236,"headings":["一、简介","1.1 并发简史","1.2 线程带来的风险","1.2.1 安全性问题","1.2.2 活跃性问题","1.2.3 性能问题","1.2.4 线程无处不在"],"headingCount":7,"tags":["Java","并发编程","读书笔记"],"category":"01-语言与基础","group":"Java并发编程"},{"path":"01-语言与基础/Java并发编程/01-02.md","title":"二、线程安全性","date":"2023-09-11","draft":false,"status":"done","prose":568,"chars":662,"headings":["二、线程安全性","2.1 什么是线程安全性","2.2 原子性","三、对象的共享","3.1 可见性","3.1.1 非原子的64位操作","3.1.2 加锁与可见性"],"headingCount":7,"tags":["Java","并发编程","读书笔记"],"category":"01-语言与基础","group":"Java并发编程"},{"path":"01-语言与基础/Java并发编程/图灵3-并发.md","title":"JMM和volatile","date":"2024-02-29","draft":true,"status":"empty","prose":0,"chars":13,"headings":["JMM和volatile"],"headingCount":1,"tags":["Java","并发编程","JMM","volatile"],"category":"01-语言与基础","group":"Java并发编程"},{"path":"01-语言与基础/代码整洁之道/11-系统.md","title":"系统","date":"2024-03-20","draft":false,"status":"skeleton","prose":25,"chars":42,"headings":["系统","将系统的构造和使用分开"],"headingCount":2,"tags":["代码整洁之道","读书笔记","软件设计"],"category":"01-语言与基础","group":"代码整洁之道"},{"path":"01-语言与基础/代码整洁之道/12-迭进.md","title":"迭进","date":"2024-04-22","draft":false,"status":"short","prose":108,"chars":125,"headings":["迭进","1 简单设计规则"],"headingCount":2,"tags":["代码整洁之道","读书笔记","简单设计"],"category":"01-语言与基础","group":"代码整洁之道"},{"path":"01-语言与基础/代码整洁之道/13-并发编程.md","title":"十三 并发编程","date":"2024-04-22","draft":false,"status":"done","prose":324,"chars":420,"headings":["十三 并发编程","为什么要并发","并发防御原则","了解执行模型","警惕同步方法之间的依赖","保持同步区域的微小","很难编写正确的关闭代码","测试线程代码"],"headingCount":8,"tags":["代码整洁之道","读书笔记","并发编程"],"category":"01-语言与基础","group":"代码整洁之道"},{"path":"01-语言与基础/代码整洁之道/17-味道与启发.md","title":"十七 味道与启发","date":"2024-04-26","draft":false,"status":"done","prose":659,"chars":713,"headings":["十七 味道与启发","注释","环境","函数","一般性问题","java","名称","测试"],"headingCount":8,"tags":["代码整洁之道","读书笔记","代码坏味道","重构"],"category":"01-语言与基础","group":"代码整洁之道"},{"path":"01-语言与基础/算法/二分查找.md","title":"二分查找","date":"2023-03-13","draft":false,"status":"short","prose":78,"chars":444,"headings":[],"headingCount":0,"tags":["算法","Java","数据结构"],"category":"01-语言与基础","group":"算法"},{"path":"01-语言与基础/设计模式/0-设计模式.md","title":"设计模式","date":"2022-09-11","draft":false,"status":"done","prose":1373,"chars":1841,"headings":["一. 设计原则","二. 设计模式","代码实现","2.1 创建型","2.1.1 简单工厂模式","2.1.2 抽象工厂模式","2.1.3 工厂方法模式","2.1.4 建造者模式","2.1.5 原型模式","2.1.6 单例模式","2.2 结构型","2.2.1装饰者模式","2.2.2 代理模式","2.2.3 外观模式","2.2.4 适配器模式","2.2.5 组合模式"],"headingCount":30,"tags":["设计模式","面向对象","设计原则"],"category":"01-语言与基础","group":"设计模式"},{"path":"01-语言与基础/设计模式/2-面向对象设计原则.md","title":"面向对象设计原则","date":"2024-04-28","draft":false,"status":"done","prose":691,"chars":757,"headings":["面向对象设计原则","概述","单一职责","开闭原则","里氏代换","依赖倒转","接口隔离","合成复用","迪米特法则"],"headingCount":9,"tags":["设计模式","面向对象","设计原则"],"category":"01-语言与基础","group":"设计模式"},{"path":"02-框架与中间件/ElasticSearch/ElasticSearch-1.md","title":"ElasticSearch","date":"2022-09-11","draft":false,"status":"done","prose":1421,"chars":8797,"headings":["ElasticSearch","一.介绍","1.1 倒排索引","1.2 概念","1.3 脚本操作","1.4 数据类型","1.5 分词器","二.查询操作","2.1 查询模式","2.2 批量操作","2.3 脚本及JavaAPI","2.3.1 matchAll","默认情况下，es一次展示10条数据,通过from和size来控制分页","2.3.2 termQuery","2.3.3 matchQuery","match查询"],"headingCount":30,"tags":["ElasticSearch","搜索引擎"],"category":"02-框架与中间件","group":"ElasticSearch"},{"path":"02-框架与中间件/ElasticSearch/elasticSearch使用篇.md","title":"一 ES简要介绍","date":"2022-09-11","draft":false,"status":"done","prose":7045,"chars":17493,"headings":["一 ES简要介绍","1.1 概述","1.1.1 基本名词概念","1.1.2 与关系型数据库对比","1.2 查询原理","1.3 应用场景","1.4 Kibana","二 基础操作","2.1 索引","2.1.1 创建索引","2.1.2  删除索引","2.1.3 关闭/打开索引","2.1.4 索引别名","2.2 映射","2.2.1 查看映射","2.2.2 拓展映射"],"headingCount":75,"tags":["ElasticSearch","搜索引擎"],"category":"02-框架与中间件","group":"ElasticSearch"},{"path":"02-框架与中间件/ElasticSearch/elasticSearch探究篇.md","title":"elasticSearch探究篇","date":"2022-09-11","draft":true,"status":"empty","prose":0,"chars":0,"headings":[],"headingCount":0,"tags":["ElasticSearch","搜索引擎"],"category":"02-框架与中间件","group":"ElasticSearch"},{"path":"02-框架与中间件/MyBatis/mybatis拦截器.md","title":"mybatis拦截器","date":"2022-09-11","draft":false,"status":"done","prose":2614,"chars":7951,"headings":["mybatis拦截器","一. 介绍","1.1 核心对象","1.1.0 核心对象介绍","1.1.1 SqlSource","1.1.2 SqkSource解析","1.1.3 SqlSourceBuilder","1.1.4 parse方法","1.2 拦截对象","1.2.1 拦截顺序","二. 使用","2.1 自定义拦截器类","2.1.1 Interceptor接口","2.1.2 @Interceptor注解","2.2 注册拦截器","三.实例"],"headingCount":21,"tags":["MyBatis","持久层","拦截器"],"category":"02-框架与中间件","group":"MyBatis"},{"path":"02-框架与中间件/Spring-Cloud/spring-clould.md","title":"spring-clould","date":"2022-09-11","draft":true,"status":"empty","prose":0,"chars":0,"headings":[],"headingCount":0,"tags":["Spring Cloud","微服务"],"category":"02-框架与中间件","group":"Spring-Cloud"},{"path":"03-数据库/MySQL是怎样运行的/00-01~.md","title":"MySQL是怎样运行的","date":"2022-09-11","draft":false,"status":"short","prose":296,"chars":341,"headings":["MySQL是怎样运行的","一、初识MySQL","二、MySQL的调控按钮"],"headingCount":3,"tags":["MySQL","数据库原理","读书笔记"],"category":"03-数据库","group":"MySQL是怎样运行的"},{"path":"03-数据库/Oracle/Oracle.md","title":"Oracle","date":"2022-09-11","draft":true,"status":"empty","prose":0,"chars":0,"headings":[],"headingCount":0,"tags":["Oracle","数据库"],"category":"03-数据库","group":"Oracle"},{"path":"04-架构与实战/凤凰架构/00-01.md","title":"一、服务架构演进史","date":"2023-09-11","draft":false,"status":"short","prose":226,"chars":282,"headings":["一、服务架构演进史"],"headingCount":1,"tags":["分布式","微服务","架构设计","读书笔记"],"category":"04-架构与实战","group":"凤凰架构"},{"path":"04-架构与实战/凤凰架构/01-02~.md","title":"二、访问远程服务","date":"2023-09-11","draft":false,"status":"done","prose":1503,"chars":1739,"headings":["二、访问远程服务","2.1 远程服务调用(RPC)","2.1.1 进程间通信","2.1.2 通信的成本","2.1.3 三个基本问题","2.2 REST设计风格","三、事务处理","3.1 本地事务","3.2 全局事务","3.3 共享事务","3.4 分布式事务","3.4.1 CAP理论","3.4.2 可靠事件队列","3.4.3 TCC事务","3.4.4 SAGA事务"],"headingCount":15,"tags":["分布式","微服务","架构设计","读书笔记"],"category":"04-架构与实战","group":"凤凰架构"},{"path":"04-架构与实战/实战踩坑/业务问题/功能未下将代码删除.md","title":"功能未下将代码删除","date":"2022-09-11","draft":true,"status":"empty","prose":0,"chars":0,"headings":[],"headingCount":0,"tags":["踩坑记录","业务问题"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/业务问题/同一个事务修改后查询.md","title":"同一个事务修改后查询","date":"2022-09-11","draft":true,"status":"empty","prose":0,"chars":0,"headings":[],"headingCount":0,"tags":["踩坑记录","业务问题"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/业务问题/数据权限导致的空指针.md","title":"数据权限导致的空指针","date":"2022-09-11","draft":true,"status":"empty","prose":0,"chars":0,"headings":[],"headingCount":0,"tags":["踩坑记录","业务问题"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/业务问题/未try-catch预期内的异常.md","title":"未try-catch预期内的异常","date":"2022-09-11","draft":true,"status":"empty","prose":0,"chars":0,"headings":[],"headingCount":0,"tags":["踩坑记录","业务问题"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/IDEA上连接数据库.md","title":"IDEA 上连接数据库","date":"2022-09-11","draft":false,"status":"short","prose":39,"chars":415,"headings":["Access denied for user ''@'localhost' (using password: NO)","我写的配置文件，用户名和密码前面加data是IDEA提示的"],"headingCount":2,"tags":["踩坑记录","问题排查","IDEA","MySQL"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/IDEA中模块灰色.md","title":"IDEA 中模块灰色","date":"2022-09-11","draft":false,"status":"short","prose":33,"chars":63,"headings":["Maven中模块显示灰色的原因与解决办法"],"headingCount":1,"tags":["踩坑记录","问题排查","IDEA","Maven"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/IDEA编译.md","title":"IDEA 编译","date":"2022-09-11","draft":false,"status":"done","prose":600,"chars":677,"headings":["IDEA编译提示：程序包xxx不存在，找不到符号"],"headingCount":1,"tags":["踩坑记录","问题排查","IDEA","Maven"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/Java版本选择.md","title":"Java 版本选择","date":"2022-09-11","draft":false,"status":"short","prose":48,"chars":580,"headings":["IDEA报错：ERROR:JAVA: 错误: 不支持发行版本 5 解决方法","方法一：修改IDEA设置","方法二：修改pom.xml配置文件","方法三：修改maven的setting文件"],"headingCount":4,"tags":["踩坑记录","问题排查","IDEA","JDK"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/Mysql写入数据错误.md","title":"Mysql 写入数据错误","date":"2022-09-11","draft":false,"status":"short","prose":89,"chars":120,"headings":["Duplicate entry 'XXX' for key 'XXX'"],"headingCount":1,"tags":["踩坑记录","问题排查","MySQL"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/centos8安装docker.md","title":"centos8 安装 docker","date":"2022-09-11","draft":false,"status":"short","prose":124,"chars":487,"headings":["centos8安装docker"],"headingCount":1,"tags":["踩坑记录","问题排查","Docker","Linux","CentOS"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/git上传文件出错.md","title":"git 上传文件出错","date":"2022-09-11","draft":false,"status":"short","prose":276,"chars":434,"headings":["git上传文件出错[rejected] master -> master (fetch first) error: failed to push some refs to '","一、远程仓库已有文件，而本地仓库没有","二、master是受保护"],"headingCount":3,"tags":["踩坑记录","问题排查","Git"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/mybatis配置文件.md","title":"mybatis 配置文件","date":"2022-09-11","draft":false,"status":"short","prose":154,"chars":507,"headings":["**Invalid** **bound** **statement** not found","1.mapper写在了SRC下","2.xml错误"],"headingCount":3,"tags":["踩坑记录","问题排查","MyBatis"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/mysql分页查询优化的几点想法.md","title":"mysql 分页查询优化的几点想法","date":"2022-09-11","draft":false,"status":"done","prose":528,"chars":1219,"headings":["limit优化几点想法"],"headingCount":1,"tags":["踩坑记录","问题排查","MySQL","SQL优化"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/mysql死锁、超时.md","title":"mysql 死锁、超时","date":"2022-09-11","draft":false,"status":"short","prose":110,"chars":219,"headings":["Mysql使用kill命令解决死锁问题(杀死某条正在执行的sql语句)"],"headingCount":1,"tags":["踩坑记录","问题排查","MySQL","死锁"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/mysql登录报错.md","title":"mysql 登录报错","date":"2022-09-11","draft":false,"status":"short","prose":156,"chars":281,"headings":["mysql登录报错：mysql: error while loading shared libraries: libncurses.so.5: cannot open shared object fi..."],"headingCount":1,"tags":["踩坑记录","问题排查","MySQL","Linux"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/spring的循环依赖.md","title":"spring 的循环依赖","date":"2022-09-11","draft":false,"status":"short","prose":167,"chars":217,"headings":["Bean with name 'xxxxxx' has been injected into other beans"],"headingCount":1,"tags":["踩坑记录","问题排查","Spring","循环依赖"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"04-架构与实战/实战踩坑/技术问题/zookeeper连接问题.md","title":"zookeeper 连接问题","date":"2022-09-11","draft":false,"status":"done","prose":553,"chars":646,"headings":["zookeeper not connected"],"headingCount":1,"tags":["踩坑记录","问题排查","ZooKeeper"],"category":"04-架构与实战","group":"实战踩坑"},{"path":"05-读书与成长/程序员修炼之道/02-务实的方法.md","title":"二、务实的方法","date":"2023-12-26","draft":false,"status":"skeleton","prose":0,"chars":33,"headings":["二、务实的方法","优秀设计的精髓","DRY-邪恶的重复","正交性"],"headingCount":4,"tags":["程序员修炼之道","软件工程","读书笔记"],"category":"05-读书与成长","group":"程序员修炼之道"},{"path":"05-读书与成长/自控力/自控力.md","title":"自控力","date":"2022-09-29","draft":false,"status":"short","prose":212,"chars":261,"headings":["自控力","一. 导言","二. \"失控\"","三. 自控挑战","3.1 第一周的第一个挑战"],"headingCount":5,"tags":["自控力","自我管理","读书笔记"],"category":"05-读书与成长","group":"自控力"},{"path":"05-读书与成长/软技能/01-7~9.md","title":"七、你是哪类软件开发人员","date":"2023-06-25","draft":false,"status":"done","prose":900,"chars":1104,"headings":["七、你是哪类软件开发人员","7.1 专业化很重要","7.2 在一个专业方向上拥有专长","7.3 行动","八、公司和公司是不一样的","8.1 小公司和创业公司","8.2 中等规模的公司","8.3 大公司","8.4 软件开发公司与拥有软件开发人员的公司","8.5 行动","九、攀登晋升阶梯","9.1 承担责任","9.2 引人注目","9.3 自学","9.4 成为问题的解决者","9.5 关于政治"],"headingCount":17,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"05-读书与成长/软技能/02-10~12.md","title":"十、成为专业人士","date":"2023-07-03","draft":false,"status":"done","prose":334,"chars":571,"headings":["十、成为专业人士","10.1 什么是专业人士","10.2 成为专业人士","10.2 恪守正道","10.3 追求品质，完善自我","10.4 行动","十一、赢的自由-如何辞职","11.1 明智的处理方式","11.2 准备好为自己工作","11.3 你真正工作的时间到底多长","11.4 行动","十二、成为自由职业者：开启自己的一片天地","12.1 开始","12.2 问问你认识的人","12.3 获得客户的最佳途径","12.4 怎么收费"],"headingCount":19,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"05-读书与成长/软技能/03-13~18.md","title":"十三、创建你的第一个产品","date":"2023-07-03","draft":false,"status":"done","prose":768,"chars":1056,"headings":["十三、创建你的第一个产品","13.1 找到受众","13.2 测试市场","13.3 从小处入手","13.4 行动","十四、你打算开始创业嘛？","14.1 创业的基础","14.2 创业的典型周期","14.3 创业加速器","14.4 获得投资","14.5 行动","十五、 远程工作的生存策略","15.1 面临的挑战","十六、假装自己成功","16.1 假装自己能成功的真正含义","16.2 付诸实践"],"headingCount":22,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"05-读书与成长/软技能/04-14~22.md","title":"十九、针对“码农“的营销基础课","date":"2023-07-31","draft":false,"status":"done","prose":771,"chars":1003,"headings":["十九、针对“码农“的营销基础课","19.1 怎么做？","19.2 行动","二十、打造引人注目的品牌","20.1 品牌要素","20.2 创建属于自己的品牌","20.3 行动","二十一、创建大获成功的博客","21.1 创建博客","21.2 打造成功博客的秘诀","21.3 行动","二十二、你的主要目标：为他人增加价值","22.1 给人们他想要的东西","22.2 把你的工作成果的90%做成免费的","22.3 行动"],"headingCount":15,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"05-读书与成长/软技能/05-23~26.md","title":"二十三、善于运用社交媒体","date":"2023-07-31","draft":false,"status":"done","prose":305,"chars":455,"headings":["二十三、善于运用社交媒体","23.1 有效的运用社交媒体","23.2 保持活跃度","23.3 不同平台，不一样的功能划分","23.4 行动","二十四、演讲、报告和培训：做“说话的极客“","二十五、著书立说、吸引追随者","二十六、百折不挠、越挫越勇","26.1 小步快跑","26.2 行动"],"headingCount":10,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"05-读书与成长/软技能/06-27~30.md","title":"二十七、学习怎么学习：如何自我教育","date":"2023-07-31","draft":false,"status":"done","prose":391,"chars":659,"headings":["二十七、学习怎么学习：如何自我教育","27.1 自我教育","27.2 行动","二十八、十步学习法","28.1 体系背后的逻辑","28.2 十步学习法体系","28.3 行动","二十九、第1~6步","29.1 了解全局","29.2 确认范围","29.3 定义目标","29.4 寻找资源","29.5 创建学习计划","29.6 筛选资源","29.7 行动","三十、第7~10步"],"headingCount":21,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"05-读书与成长/软技能/07-31~35.md","title":"三十一、寻找导师","date":"2023-07-31","draft":false,"status":"done","prose":540,"chars":703,"headings":["三十一、寻找导师","31.1 行动","三十二、开山收徒","32.1 成为一名导师","32.2 挑选一位值得指导的门徒","三十三、传道授业：若要学知识，必得为人师","33.1 行动","三十四、学位到底需不需要","三十五、发现自己的知识短板","35.1 找出你的知识短板","35.2 消除短板","35.3 行动"],"headingCount":12,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"05-读书与成长/软技能/08-36~48.md","title":"三十六、一切始于专注","date":"2023-07-31","draft":false,"status":"done","prose":544,"chars":844,"headings":["三十六、一切始于专注","三十七、生产力提升计划","37.1 概况","37.2 计划","37.3 与干扰作斗争","三十八、番茄工作法","38.1 基本思路","38.2 有效利用番茄钟","三十九、定额工作法","39.1 什么是定额工作法","39.2 定额工作法的原理","39.3 该方法为什么会有效","四十、为自己负责","四十一、要不要多任务并行","41.1 批量处理生产效率更高","四十二、职业倦怠"],"headingCount":22,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"05-读书与成长/软技能/09-39~55.md","title":"四十九、怎么支配你的薪水","date":"2023-07-31","draft":false,"status":"done","prose":378,"chars":580,"headings":["四十九、怎么支配你的薪水","49.1 拒绝短期思维","49.2 负债与资产","49.3 薪水","五十、怎么进行薪酬谈判","50.1 谈判始于求职之前","50.2 获得工作的方式同样重要","50.3 先出价者输","五十一、期权：所有乐趣之所在","五十二、房地产投资观点","五十三、你真的了解自己的退休计划么？","53.1 缩减开支","五十四、债务的危害：社保债务代价昂贵","五十五、提前退休案例"],"headingCount":14,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"05-读书与成长/软技能/10-56~64.md","title":"五十六、为什么需要破解自己的健康密码","date":"2023-07-31","draft":false,"status":"short","prose":239,"chars":370,"headings":["五十六、为什么需要破解自己的健康密码","五十七、设定你的健康标准","五十八、热力学、热量和你","五十九、让你的屁股离开椅子","六十、如何增长肌肉","六十一、如何获取完美腹肌","六十二、启动跑步程序","六十三、站立式办公及其他敲门","六十四、高科技健身装备"],"headingCount":9,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"05-读书与成长/软技能/11-65~71.md","title":"六十五、心灵是如何影响你的身体的","date":"2023-07-31","draft":false,"status":"skeleton","prose":23,"chars":117,"headings":["六十五、心灵是如何影响你的身体的","六十六、拥有正确的心态","六十七、构建一个积极的自我形象","六十八、爱情与恋爱：计算机无法牵着你的手","六十九、私房书单","七十、积极面对失败","七十一、结束语"],"headingCount":7,"tags":["软技能","职业发展","读书笔记"],"category":"05-读书与成长","group":"软技能"},{"path":"06-人文与通识/乡土中国.md","title":"乡土中国","date":"2023-12-26","draft":false,"status":"done","prose":1572,"chars":1711,"headings":["乡土中国","乡土本色","文字下乡","再论文字下乡","差序格局","系维着私人的道德","家族","男女有别","礼治秩序","无讼","无为政治","长老统治","血缘与地缘","名实的分离","从欲望到需要"],"headingCount":15,"tags":["读书笔记","社会学","乡土中国"],"category":"06-人文与通识","group":"06-人文与通识"},{"path":"06-人文与通识/发现社会.md","title":"发现社会","date":"2023-12-26","draft":true,"status":"empty","prose":0,"chars":5,"headings":["发现社会"],"headingCount":1,"tags":["读书笔记","社会学"],"category":"06-人文与通识","group":"06-人文与通识"},{"path":"06-人文与通识/存在主义咖啡馆-自由、存在和杏子鸡尾酒.md","title":"存在主义咖啡馆","date":"2023-12-26","draft":true,"status":"empty","prose":0,"chars":8,"headings":["存在主义咖啡馆"],"headingCount":1,"tags":["读书笔记","哲学","存在主义"],"category":"06-人文与通识","group":"06-人文与通识"},{"path":"07-软考专题/00-学习方向方法.md","title":"学习方向方法","date":"2024-01-15","draft":false,"status":"short","prose":206,"chars":233,"headings":["学习方向方法","重点复习方向"],"headingCount":2,"tags":["软考","计算机基础","学习方法"],"category":"07-软考专题","group":"07-软考专题"},{"path":"07-软考专题/01-计算机体系结构-待补充/计算机体系结构.md","title":"计算机体系结构","date":"2023-12-26","draft":false,"status":"done","prose":1966,"chars":2411,"headings":["计算机体系结构","一、计算机硬件组成","主机","CPU","指令","运算器","控制器","存储器","I/O设备","二、指令系统","复杂指令系统","CISC特点","精简指令系统","RISC的特点","指令的流水","指令执行方式"],"headingCount":20,"tags":["软考","计算机基础","计算机体系结构"],"category":"07-软考专题","group":"01-计算机体系结构-待补充"},{"path":"07-软考专题/02-系统性能评价/性能评价指标.md","title":"性能评价指标","date":"2024-01-15","draft":false,"status":"done","prose":1493,"chars":1634,"headings":["性能评价指标","一、性能评价指标","1.1. 主频","1.2 时钟周期","1.3 机器周期","1.4 CPI","1.5 MIPS","二、系统性能调整","2.1 阿姆达尔解决方案","2.2 性能优化","三、性能评估方法","3.1 经典评估方法","3.2 基准测试程序"],"headingCount":13,"tags":["软考","计算机基础","性能评价"],"category":"07-软考专题","group":"02-系统性能评价"},{"path":"07-软考专题/03-操作系统/操作系统.md","title":"操作系统","date":"2024-01-15","draft":false,"status":"done","prose":2763,"chars":3348,"headings":["操作系统","一、进程管理","1.1 基本概念","1.2 前驱图","1.3 进程的通信","1.3.1 进程的互斥","1.3.2 进程的同步","1.3.3 PV操作","1.3.4 死锁","二、存储管理","2.1 基本概念","2.1.1 地址重定位","2.2 存储管理方案","2.2.1 分区管理","2.2.2 分页管理","2.2.3 段页式管理"],"headingCount":26,"tags":["软考","计算机基础","操作系统"],"category":"07-软考专题","group":"03-操作系统"},{"path":"07-软考专题/04-计算机网络/计算机网络.md","title":"计算机网络","date":"2024-01-15","draft":false,"status":"done","prose":5769,"chars":6378,"headings":["计算机网络","一、网络互联模型","1.1 OSI七层模型功能","二、网络协议","2.1 文件传输协议","2.2 邮件传输协议","2.3 超文本传输协议","2.4 DNS协议","2.4.1 查询方法","2.5 远程登录协议","2.6 动态主机配置协议","2.7 TCP和UDP协议","2.8 IPV4协议","2.8.1 分类","2.9 IPV6协议","2.10 ICMP协议"],"headingCount":20,"tags":["软考","计算机基础","计算机网络"],"category":"07-软考专题","group":"04-计算机网络"},{"path":"07-软考专题/05-数据库基础/数据库基础.md","title":"数据库基础","date":"2024-01-24","draft":false,"status":"done","prose":6339,"chars":7173,"headings":["数据库基础","一、数据库体系结构","1.1 数据库的三级模式","1.2 数据库的两级映像","二、数据模型","2.1 数据模型","2.2 数据模型的三要素","三、关系代数","3.1 基本概念","3.2 选择","3.3 笛卡尔积","3.4 连接","3.4.1 自然连接","3.4.2 外连接","四、关系数据库的规范化","4.1 函数依赖"],"headingCount":45,"tags":["软考","计算机基础","数据库"],"category":"07-软考专题","group":"05-数据库基础"},{"path":"08-AI使用/00-入门学习/入门课01.md","title":"入门课01","date":"2022-09-11","draft":true,"status":"empty","prose":0,"chars":0,"headings":[],"headingCount":0,"tags":["AI","工具使用"],"category":"08-AI使用","group":"00-入门学习"}],"categories":[{"key":"01-语言与基础","count":13,"done":6,"short":4,"skeleton":2,"empty":1,"prose":4558},{"key":"02-框架与中间件","count":5,"done":3,"short":0,"skeleton":0,"empty":2,"prose":11080},{"key":"03-数据库","count":2,"done":0,"short":1,"skeleton":0,"empty":1,"prose":296},{"key":"04-架构与实战","count":19,"done":4,"short":11,"skeleton":0,"empty":4,"prose":4606},{"key":"05-读书与成长","count":13,"done":9,"short":2,"skeleton":2,"empty":0,"prose":5405},{"key":"06-人文与通识","count":3,"done":1,"short":0,"skeleton":0,"empty":2,"prose":1572},{"key":"07-软考专题","count":6,"done":5,"short":1,"skeleton":0,"empty":0,"prose":18536},{"key":"08-AI使用","count":1,"done":0,"short":0,"skeleton":0,"empty":1,"prose":0}],"counts":{"done":28,"short":19,"skeleton":4,"empty":11},"totalNotes":62,"totalProse":46053}</script>
+<script>
+(function () {
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('wb-data').textContent);
+  var STATUS = {
+    done: { label: '成稿', order: 3 },
+    short: { label: '短篇', order: 2 },
+    skeleton: { label: '仅骨架', order: 1 },
+    empty: { label: '未开始', order: 0 }
+  };
+  var STATUS_KEYS = ['done', 'short', 'skeleton', 'empty'];
+  var byPath = {};
+  DATA.notes.forEach(function (n) { byPath[n.path] = n; });
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function inline(s) {
+    return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  function hrefOf(p) {
+    return './' + p.split('/').map(encodeURIComponent).join('/');
+  }
+  function fmtNum(n) { return Number(n || 0).toLocaleString('zh-CN'); }
+  function fmtWords(n) {
+    if (n >= 10000) return (n / 10000).toFixed(1) + ' 万';
+    return fmtNum(n);
+  }
+  var store = {
+    get: function (k, d) {
+      try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* file:// 下个别浏览器可能禁用 */ }
+    }
+  };
+  function badgeOf(status) {
+    return '<span class="badge ' + status + '">' + STATUS[status].label + '</span>';
+  }
+  var toastTimer;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext !== false) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  /* ---------- theme ---------- */
+  var themeLabel = document.getElementById('themeLabel');
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    themeLabel.textContent = t === 'dark' ? '浅色' : '深色';
+  }
+  var savedTheme = store.get('wb-theme-v1', null);
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    store.set('wb-theme-v1', next);
+    applyTheme(next);
+  });
+
+  /* ---------- check state (next actions + roadmap tasks) ---------- */
+  var doneTasks = {};
+  (store.get('wb-done-v1', []) || []).forEach(function (id) { if (typeof id === 'string') doneTasks[id] = true; });
+  function persistDone() {
+    store.set('wb-done-v1', Object.keys(doneTasks).filter(function (k) { return doneTasks[k]; }));
+  }
+  function toggleTask(id) {
+    if (doneTasks[id]) delete doneTasks[id]; else doneTasks[id] = true;
+    persistDone();
+    renderNext();
+    renderStages();
+  }
+  function resetChecks() {
+    if (!Object.keys(doneTasks).length) { toast('当前没有勾选项'); return; }
+    doneTasks = {};
+    persistDone();
+    renderNext();
+    renderStages();
+    toast('已清空本地勾选');
+  }
+
+  /* ---------- plan: ordered next actions from ROADMAP ---------- */
+  var NEXT = [
+    {
+      id: 'n-selfcheck', stage: '阶段一 · 自检', kicker: '先摸底',
+      title: '闭卷做 30 题自检',
+      desc: '限时 40 分钟、不查资料。做完对照答案，把答不上的题号记下来，决定补哪些短板——这是阶段一的入口，也是后面排期的依据。',
+      quiz: true
+    },
+    {
+      id: 'n-write1', stage: '阶段一 · 准出项', kicker: '写第 1 篇成稿',
+      title: '事务边界复盘：《同一个事务修改后查询》',
+      desc: '阶段一的准出条件是「30 题 ≥ 25，且写出 1 篇成稿」。从这篇空稿切进去，把同一事务内修改后查询仍读到旧值的原因讲透。',
+      file: '04-架构与实战/实战踩坑/业务问题/同一个事务修改后查询.md',
+      outline: [
+        '现象：同一事务内 update 后立刻查询，仍读到修改前的值',
+        '排查：FlushMode=COMMIT 未刷新 / @Modifying 未 clear / 读写分离走从库 / 缓存未失效',
+        '根因：事务边界与持久化上下文',
+        '方案与验证：flush / clear、强制走主库等做法对比',
+        '结论：事务边界复盘清单，可复用到《经久》02'
+      ]
+    },
+    {
+      id: 'n-skeleton', stage: '阶段一 · 清理积压', kicker: '按模板补齐',
+      title: '补写 3 篇业务踩坑空稿',
+      desc: '用「现象 / 根因 / 方案 / 数据 / 结论」模板，把剩下三篇业务问题空稿补成短文。素材都在你脑子里，趁还记得先落字。',
+      files: [
+        '04-架构与实战/实战踩坑/业务问题/功能未下将代码删除.md',
+        '04-架构与实战/实战踩坑/业务问题/数据权限导致的空指针.md',
+        '04-架构与实战/实战踩坑/业务问题/未try-catch预期内的异常.md'
+      ]
+    },
+    {
+      id: 'n-jmm', stage: '阶段二 · 并发基础', kicker: '续写草稿',
+      title: '续写《JMM 和 volatile》，并拆出 3 篇并发笔记骨架',
+      desc: '把现有空稿补成完整目录骨架（三特性 → volatile），为阶段二的「并发 3 篇」定下结构，再逐篇成稿。',
+      file: '01-语言与基础/Java并发编程/图灵3-并发.md',
+      outline: [
+        '可见性：CPU 缓存、内存模型与可见性问题',
+        '原子性：竞态条件与 10 线程 i++ 实验',
+        '有序性：指令重排与 happens-before',
+        'volatile 的语义、适用场景与常见误用'
+      ]
+    },
+    {
+      id: 'n-locks', stage: '阶段二 · 锁与 CAS', kicker: '新建一篇',
+      title: '《锁怎么选：synchronized / CAS / AQS》',
+      desc: '动手写 AtomicInteger 与 synchronized 计数对比、ABA 演示，再读 AQS / ReentrantLock 核心流程后成文。',
+      newPath: '01-语言与基础/Java并发编程/锁怎么选.md'
+    },
+    {
+      id: 'n-pool', stage: '阶段二 · 线程池', kicker: '《经久》系列 01',
+      title: '《线程池参数怎么定》',
+      desc: '7 个参数、4 种拒绝策略、队列与线程数估算；写满一个线程池 + 自定义拒绝策略，用 jstack 看线程名。',
+      newPath: '04-架构与实战/经久/01-线程池参数怎么定.md'
+    },
+    {
+      id: 'n-tx', stage: '阶段二 · 事务与隔离', kicker: '《经久》系列 02',
+      title: '《事务失效的 5 种场景》',
+      desc: '两个会话复现不可重复读与幻读，结合自检第 29 题（@Transactional 失效场景）与业务踩坑素材成文。',
+      newPath: '04-架构与实战/经久/02-事务失效的5种场景.md'
+    },
+    {
+      id: 'n-page', stage: '阶段二 · 分页与慢查询', kicker: '扩写旧稿',
+      title: '《经久》03：分页优化',
+      desc: '已有 1200 余字旧稿。用 100 万行数据对比 limit 100000,20 / 延迟关联 / keyset，把实测数据和执行计划补进去。',
+      file: '04-架构与实战/实战踩坑/技术问题/mysql分页查询优化的几点想法.md'
+    },
+    {
+      id: 'n-deadlock', stage: '阶段二 · 锁与死锁', kicker: '扩写短稿',
+      title: '《一次死锁的完整处理》',
+      desc: '两个会话复现死锁 → show engine innodb status → 查日志 → kill 恢复，把现有短稿扩成完整排查记录。',
+      file: '04-架构与实战/实战踩坑/技术问题/mysql死锁、超时.md'
+    },
+    {
+      id: 'n-backlog', stage: '贯穿全程 · 清理积压', kicker: '长尾收口',
+      title: '处理剩余空稿与骨架稿：冻结或补齐',
+      desc: '不阻塞主线。当前阶段用不到的先在心里标「冻结」；只有标题的骨架稿等读到再补，想起来就顺手清一篇。',
+      autoBacklog: true
+    }
+  ];
+  function coveredPaths() {
+    var covered = {};
+    NEXT.forEach(function (a) {
+      if (a.file) covered[a.file] = true;
+      (a.files || []).forEach(function (f) { covered[f] = true; });
+    });
+    return covered;
+  }
+  function backlogNotes() {
+    var cov = coveredPaths();
+    return DATA.notes.filter(function (n) {
+      return (n.status === 'empty' || n.status === 'skeleton') && !cov[n.path];
+    });
+  }
+
+  function renderNext() {
+    var firstIdx = -1;
+    for (var i = 0; i < NEXT.length; i++) { if (!doneTasks[NEXT[i].id]) { firstIdx = i; break; } }
+    var primaryEl = document.getElementById('nextPrimary');
+    var queueEl = document.getElementById('nextQueue');
+
+    if (firstIdx === -1) {
+      primaryEl.innerHTML =
+        '<div class="np-top"><span class="np-kicker">ALL CLEAR</span><span class="sep">/</span><span class="np-stage">队列已清空</span></div>' +
+        '<h3>这一轮排期全部勾完了</h3>' +
+        '<p>可以回到 ROADMAP.md 复核阶段准出，再决定是否推进到下一个阶段。也可以在下方路线图中清空本地勾选，从头再来一轮。</p>' +
+        '<div class="np-actions"><button class="btn-solid" type="button" data-reset-checks>清空本地勾选</button><a class="btn-outline" href="#roadmap">查看路线图</a></div>';
+    } else {
+      var a = NEXT[firstIdx];
+      var html = '';
+      html += '<div class="np-top"><span class="np-kicker">NEXT UP · STEP ' + String(firstIdx + 1).padStart(2, '0') + '</span><span class="sep">/</span><span class="np-stage">' + esc(a.stage) + '</span></div>';
+      html += '<h3>' + esc(a.title) + '</h3>';
+      html += '<p>' + esc(a.desc) + '</p>';
+      if (a.outline && a.outline.length) {
+        html += '<div class="np-outline"><div class="np-outline-title">建议提纲</div><ul>' +
+          a.outline.map(function (li) { return '<li>' + esc(li) + '</li>'; }).join('') + '</ul></div>';
+      }
+      var filesHtml = '';
+      var list = [];
+      if (a.file) list = [a.file];
+      else if (a.files) list = a.files;
+      if (list.length) {
+        filesHtml += list.map(function (p) {
+          var n = byPath[p];
+          var title = n ? n.title : p.split('/').pop().replace(/\.md$/, '');
+          return '<div class="np-file">' + (n ? badgeOf(n.status) : '') +
+            '<span class="fname">' + esc(title) + '</span>' +
+            '<a href="' + hrefOf(p) + '" target="_blank" rel="noopener">打开</a>' +
+            '<span class="fpath">' + esc(p) + '</span></div>';
+        }).join('');
+      }
+      if (a.newPath) {
+        filesHtml += '<div class="np-file new"><span class="fname">尚未创建</span><span class="fpath">建议路径 · ' + esc(a.newPath) + '</span></div>';
+      }
+      if (a.autoBacklog) {
+        var bk = backlogNotes();
+        filesHtml += '<details class="np-backlog"><summary>查看积压清单（' + bk.length + ' 篇：空稿与骨架）</summary><ul>' +
+          bk.map(function (n) {
+            return '<li>' + badgeOf(n.status) + '<a href="' + hrefOf(n.path) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">' + esc(n.title) + '</a></li>';
+          }).join('') + '</ul></details>';
+      }
+      if (filesHtml) html += '<div class="np-files">' + filesHtml + '</div>';
+      html += '<div class="np-actions">' +
+        '<button class="btn-solid" type="button" data-task="' + a.id + '">标记为已完成</button>' +
+        (a.quiz ? '<a class="btn-outline" href="#quiz">打开 30 题</a>' : '') +
+        '<a class="btn-outline" href="#roadmap">看完整路线图</a>' +
+        '</div>';
+      primaryEl.innerHTML = html;
+    }
+
+    var doneCount = NEXT.filter(function (x) { return doneTasks[x.id]; }).length;
+    document.getElementById('queueStat').textContent = '已完成 ' + doneCount + ' / ' + NEXT.length;
+    var remaining = NEXT.map(function (item, idx) { return { item: item, idx: idx }; })
+      .filter(function (x) { return !doneTasks[x.item.id]; });
+    var shown = remaining.slice(0, 5);
+    var queueHtml = shown.map(function (x) {
+      var item = x.item, idx = x.idx;
+      var cur = idx === firstIdx;
+      return '<li class="' + (cur ? 'is-current' : '') + '">' +
+        '<button class="task-check" type="button" role="checkbox" aria-checked="false" aria-label="标记完成：' + esc(item.title) + '" data-task="' + item.id + '"></button>' +
+        '<span class="q-idx">' + String(idx + 1).padStart(2, '0') + '</span>' +
+        '<span class="q-body"><span class="q-title">' + esc(item.title) + (cur ? '<span class="q-tag">下一步</span>' : '') + '</span>' +
+        '<span class="q-stage">' + esc(item.stage) + ' · ' + esc(item.kicker) + '</span></span></li>';
+    }).join('');
+    var hidden = remaining.length - shown.length;
+    if (hidden > 0) {
+      queueHtml += '<li class="queue-more">… 还有 ' + hidden + ' 步待办，完成当前项后自动前移；已完成的会自动收起。</li>';
+    } else if (!remaining.length) {
+      queueHtml += '<li class="queue-more">这一轮全部完成，可在上方清空本地勾选重新排期。</li>';
+    }
+    queueEl.innerHTML = queueHtml;
+  }
+
+  /* ---------- hero ---------- */
+  function renderHero() {
+    var c = DATA.counts, total = DATA.totalNotes;
+    document.getElementById('branchChip').textContent = DATA.branch;
+    document.getElementById('heroTotal').textContent = total + ' 篇';
+    document.getElementById('heroCats').textContent = DATA.categories.length + ' 个分类';
+    document.getElementById('heroProse').textContent = '正文约 ' + fmtWords(DATA.totalProse) + ' 字';
+    document.getElementById('heroGen').textContent = DATA.generatedAt;
+    document.getElementById('footGen').textContent = DATA.generatedAt;
+    document.getElementById('footBranch').textContent = DATA.branch;
+
+    var stops = [], acc = 0;
+    STATUS_KEYS.forEach(function (k) {
+      var pct = total ? (c[k] / total) * 100 : 0;
+      var from = acc, to = acc + pct;
+      acc = to;
+      stops.push('var(--' + k + ') ' + from.toFixed(2) + '% ' + to.toFixed(2) + '%');
+    });
+    document.getElementById('statusRing').style.background = 'conic-gradient(' + stops.join(',') + ')';
+    document.getElementById('ringPct').textContent = (total ? Math.round((c.done / total) * 100) : 0) + '%';
+
+    document.getElementById('heroLegend').innerHTML = STATUS_KEYS.map(function (k) {
+      return '<span class="legend-item c-' + k + '"><i></i>' + STATUS[k].label + '<b>' + c[k] + '</b></span>';
+    }).join('');
+  }
+
+  /* ---------- categories ---------- */
+  function renderCategories() {
+    var wrap = document.getElementById('catGrid');
+    wrap.innerHTML = DATA.categories.map(function (cat) {
+      var m = cat.key.match(/^(\d+)-(.+)$/);
+      var idx = m ? m[1] : '··';
+      var name = m ? m[2] : cat.key;
+      var segs = STATUS_KEYS.filter(function (k) { return cat[k] > 0; }).map(function (k) {
+        var w = (cat[k] / cat.count) * 100;
+        return '<span class="s-' + k + '" style="width:' + w.toFixed(2) + '%" title="' + STATUS[k].label + ' ' + cat[k] + ' 篇"></span>';
+      }).join('');
+      var subParts = [];
+      if (cat.done) subParts.push('成稿 ' + cat.done);
+      if (cat.short) subParts.push('短篇 ' + cat.short);
+      if (cat.skeleton) subParts.push('骨架 ' + cat.skeleton);
+      if (cat.empty) subParts.push('空稿 ' + cat.empty);
+      return '<button class="card cat-card" type="button" data-cat="' + esc(cat.key) + '" title="点击筛选该分类">' +
+        '<span class="cat-top"><span class="cat-name">' + esc(idx) + ' · ' + esc(name) + '</span>' +
+        '<span class="cat-num"><b>' + cat.done + '</b> / ' + cat.count + ' 成稿</span></span>' +
+        '<span class="stack">' + segs + '</span>' +
+        '<span class="cat-sub" style="display:block">' + subParts.join(' · ') + ' · 约 ' + fmtWords(cat.prose) + ' 字</span>' +
+        '</button>';
+    }).join('');
+  }
+
+  /* ---------- notes list ---------- */
+  var noteState = { status: 'all', q: '', cat: 'all', sort: 'status' };
+  var notesEl = document.getElementById('notesList');
+  var emptyEl = document.getElementById('emptyState');
+
+  function initNotes() {
+    // status tabs
+    var tabs = [{ k: 'all', label: '全部', n: DATA.totalNotes }].concat(STATUS_KEYS.map(function (k) {
+      return { k: k, label: STATUS[k].label, n: DATA.counts[k] };
+    }));
+    document.getElementById('statusTabs').innerHTML = tabs.map(function (t) {
+      return '<button class="tab' + (t.k === 'all' ? ' is-active' : '') + '" type="button" role="tab" data-status="' + t.k + '">' + t.label + '<b>' + t.n + '</b></button>';
+    }).join('');
+    // category select
+    var sel = document.getElementById('catSelect');
+    sel.innerHTML = '<option value="all">全部分类</option>' + DATA.categories.map(function (c) {
+      var m = c.key.match(/^(\d+)-(.+)$/);
+      var label = m ? m[1] + ' ' + m[2] : c.key;
+      return '<option value="' + esc(c.key) + '">' + esc(label) + '（' + c.count + '）</option>';
+    }).join('');
+
+    document.getElementById('statusTabs').addEventListener('click', function (e) {
+      var b = e.target.closest('.tab'); if (!b) return;
+      noteState.status = b.dataset.status;
+      syncToolbar(); renderNotes();
+    });
+    document.getElementById('searchInput').addEventListener('input', function (e) {
+      noteState.q = e.target.value.trim().toLowerCase(); renderNotes();
+    });
+    sel.addEventListener('change', function (e) { noteState.cat = e.target.value; syncCategoryCards(); renderNotes(); });
+    document.getElementById('sortSelect').addEventListener('change', function (e) { noteState.sort = e.target.value; renderNotes(); });
+
+    renderNotes();
+  }
+
+  function syncToolbar() {
+    document.querySelectorAll('#statusTabs .tab').forEach(function (b) {
+      var on = b.dataset.status === noteState.status;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.getElementById('catSelect').value = noteState.cat;
+  }
+  function syncCategoryCards() {
+    document.querySelectorAll('.cat-card').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.cat === noteState.cat);
+    });
+  }
+
+  function noteRow(n) {
+    var parts = n.path.split('/');
+    var subPath = parts.slice(0, -1).join(' / ');
+    var href = hrefOf(n.path);
+    var outline;
+    if (!n.headingCount) {
+      outline = '<p class="d-empty">文件里只有 front-matter，还没有任何标题与正文。</p>';
+    } else {
+      outline = '<ul class="outline-list">' + n.headings.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') +
+        (n.headingCount > n.headings.length ? '<li class="more">… 另有 ' + (n.headingCount - n.headings.length) + ' 个标题</li>' : '') + '</ul>';
+    }
+    var tags = n.tags.length
+      ? n.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('')
+      : '<span class="tag">无标签</span>';
+    return '<article class="note" data-path="' + esc(n.path) + '">' +
+      '<button class="note-main" type="button" aria-expanded="false">' +
+        '<span class="dot ' + n.status + '"></span>' +
+        '<span class="note-info">' +
+          '<span class="note-title-row"><span class="note-title">' + esc(n.title) + '</span>' + badgeOf(n.status) + '</span>' +
+          '<span class="note-path">' + esc(subPath) + '</span>' +
+        '</span>' +
+        '<span class="note-meta">' +
+          '<span class="note-date">' + esc(n.date || '—') + '</span>' +
+          '<span class="note-words">' + fmtNum(n.prose) + ' 字</span>' +
+          '<span class="note-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>' +
+        '</span>' +
+      '</button>' +
+      '<div class="note-detail" hidden>' +
+        '<div class="detail-grid">' +
+          '<div><div class="d-label">' + (n.headingCount ? '已有提纲（' + n.headingCount + ' 个标题）' : '内容状态') + '</div>' + outline + '</div>' +
+          '<div>' +
+            '<div class="d-label">标签</div><div class="tag-row">' + tags + '</div>' +
+            '<div class="d-label">文件路径</div><code class="path-code">' + esc(n.path) + '</code>' +
+            '<div class="detail-actions">' +
+              '<a class="mini-btn primary" href="' + href + '" target="_blank" rel="noopener">打开 Markdown</a>' +
+              '<button class="mini-btn" type="button" data-copy="' + esc(n.path) + '">复制路径</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderNotes() {
+    var q = noteState.q;
+    var list = DATA.notes.filter(function (n) {
+      if (noteState.status !== 'all' && n.status !== noteState.status) return false;
+      if (noteState.cat !== 'all' && n.category !== noteState.cat) return false;
+      if (q) {
+        var hay = (n.title + ' ' + n.path + ' ' + n.tags.join(' ') + ' ' + n.group).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    var sort = noteState.sort;
+    list.sort(function (a, b) {
+      if (sort === 'words') return b.prose - a.prose || a.path.localeCompare(b.path, 'zh');
+      if (sort === 'date') return String(b.date).localeCompare(String(a.date)) || b.prose - a.prose;
+      if (sort === 'category') return a.category.localeCompare(b.category, 'zh') || STATUS[a.status].order - STATUS[b.status].order || b.prose - a.prose;
+      // status: 待写优先（空稿 → 骨架 → 短篇 → 成稿），同档内日期新→旧
+      return STATUS[a.status].order - STATUS[b.status].order || String(b.date).localeCompare(String(a.date)) || a.path.localeCompare(b.path, 'zh');
+    });
+    notesEl.innerHTML = list.map(noteRow).join('');
+    emptyEl.hidden = list.length > 0;
+    document.getElementById('shownCount').textContent = '显示 ' + list.length + ' / ' + DATA.totalNotes + ' 篇';
+  }
+
+  /* ---------- roadmap stages ---------- */
+  var STAGES = [
+    {
+      id: 's1', num: '一', name: '阶段一 · 能用', theme: '自检与清理',
+      exit: '30 题 ≥ 25，且写出 1 篇成稿',
+      items: [
+        { id: 's1-a', text: '闭卷做 30 题自检 → 对答案 → 列「不会」清单', quiz: true },
+        { id: 's1-b', text: '只补不会的：优先 JUnit5 + Mockito、异常规范、事务边界' },
+        { id: 's1-c', text: '清理积压：清掉空稿；建笔记模板（现象 / 根因 / 方案 / 数据 / 结论）；定《经久》3 个标题' },
+        { id: 's1-d', text: '写第 1 篇：事务边界复盘', file: '04-架构与实战/实战踩坑/业务问题/同一个事务修改后查询.md' },
+        { id: 's1-e', text: '把 JMM和volatile 草稿列成 3 篇并发笔记的目录骨架，为阶段二做准备', file: '01-语言与基础/Java并发编程/图灵3-并发.md' }
+      ]
+    },
+    {
+      id: 's2', num: '二', name: '阶段二 · 用好', theme: '并发 / JVM / 数据库 / 工程',
+      exit: '并发 3 篇（JMM & volatile、锁与 AQS、线程池）+ 《经久》02/03 发出；1 个带前后数据的优化案例',
+      items: [
+        { id: 's2-a', kind: '产出', text: '博客：JMM 与 volatile（续写现有草稿）', file: '01-语言与基础/Java并发编程/图灵3-并发.md' },
+        { id: 's2-b', kind: '产出', text: '博客：锁怎么选（synchronized / CAS / AQS）' },
+        { id: 's2-c', kind: '产出', text: '《经久》01 线程池参数怎么定' },
+        { id: 's2-d', kind: '产出', text: '《经久》02 事务失效的 5 种场景' },
+        { id: 's2-e', kind: '产出', text: '《经久》03 分页优化（扩写旧稿）', file: '04-架构与实战/实战踩坑/技术问题/mysql分页查询优化的几点想法.md' },
+        { id: 's2-f', kind: '产出', text: '笔记：一次死锁的完整处理', file: '04-架构与实战/实战踩坑/技术问题/mysql死锁、超时.md' },
+        { id: 's2-g', kind: '产出', text: 'OOM 排查记录；笔记：GC 日志怎么看' },
+        { id: 's2-h', kind: '产出', text: '笔记：EXPLAIN 实战' },
+        { id: 's2-i', kind: '产出', text: '单测样例：给一个 Service 写 3 个单测（正常 / 边界 / 异常）' },
+        { id: 's2-j', kind: '产出', text: '验收报告：挑一个慢接口做现象 → 慢日志 → EXPLAIN → 改 → 压测对比（可写第 4 篇）' }
+      ]
+    },
+    {
+      id: 's3', num: '三', name: '阶段三 · 读透', theme: 'JDK 与 Spring 源码、Redis',
+      exit: '脱稿画出「@Transactional 完整链路」「HashMap put 流程」「AQS / CHM / 线程池核心流程」',
+      items: [
+        { id: 's3-a', text: '集合源码：ArrayList / HashMap / LinkedHashMap' },
+        { id: 's3-b', text: '并发源码复盘：AQS、ReentrantLock、CHM、ThreadPoolExecutor（脱稿画图 + 调试）' },
+        { id: 's3-c', kind: '产出', text: 'Redis 博客：数据结构与高可用', file: null },
+        { id: 's3-d', kind: '产出', text: 'Redis 博客：分布式锁与缓存设计 + 1 张速查卡' },
+        { id: 's3-e', text: 'Spring：IoC 启动、Bean 生命周期、AOP 与代理、事务传播' },
+        { id: 's3-f', text: 'Spring Boot：自动配置、starter、循环依赖', file: '04-架构与实战/实战踩坑/技术问题/spring的循环依赖.md' },
+        { id: 's3-g', text: 'JVM：类加载、字节码、GC 收集器' },
+        { id: 's3-h', text: '持久层：JPA / Hibernate 机制、MyBatis 拦截器', file: '02-框架与中间件/MyBatis/mybatis拦截器.md' },
+        { id: 's3-i', text: '整理与收口' }
+      ]
+    },
+    {
+      id: 's4', num: '四', name: '阶段四 · 能实现', theme: '调度器、单机 KV、极简 RPC',
+      exit: 'kill -9 重启数据不丢；有压测数据；README 别人能跑起来',
+      items: [
+        { id: 's4-a', text: '线程池 + 时间轮调度器（小练习）' },
+        { id: 's4-b', kind: '产出', text: 'Netty 博客：线程模型' },
+        { id: 's4-c', kind: '产出', text: 'Netty 博客：编解码与零拷贝' },
+        { id: 's4-d', kind: '产出', text: '单机 KV：接口 → WAL → 索引 → 压缩 → 崩溃恢复' },
+        { id: 's4-e', kind: '产出', text: '极简 RPC：基于 Netty 的 NIO Server → 协议 → 序列化 → 动态代理' },
+        { id: 's4-f', text: '压测、README、设计文档、发布' }
+      ]
+    },
+    {
+      id: 's5', num: '五', name: '阶段五 · 贯通', theme: '系统设计、票务建模、仿真系统',
+      exit: '讲清 10 个设计决策各自的取舍；全部用模拟数据',
+      items: [
+        { id: 's5-a', kind: '产出', text: '微服务补全：Nacos / Ribbon / Feign / Gateway / 安全认证 → 2 篇博客' },
+        { id: 's5-b', kind: '产出', text: 'MongoDB 速览 → 1 张速查卡' },
+        { id: 's5-c', kind: '产出', text: '消息可靠：RabbitMQ / RocketMQ / Kafka → 3 篇博客 + 1 篇选型速查' },
+        { id: 's5-d', kind: '产出', text: '分库分表：ShardingSphere → 1 篇博客' },
+        { id: 's5-e', kind: '产出', text: '限流降级与分布式事务：Sentinel / Seata → 1–2 篇博客' },
+        { id: 's5-f', text: '高并发与缓存一致：结合已学的 Redis 做设计推演' },
+        { id: 's5-g', text: '票务建模：余票扣减、幂等、对账清分、日切、异常订单' },
+        { id: 's5-h', text: '容器与可观测：Docker、K8s 基础、日志 - 指标 - 链路' },
+        { id: 's5-i', text: '仿真系统：设计 → 实现 → 压测' },
+        { id: 's5-j', text: '架构文档 + 内部分享' }
+      ]
+    },
+    {
+      id: 's6', num: '六', name: '阶段六 · 算法收尾', theme: '慕课网算法主线 + 图灵 13 专题',
+      exit: '常用模板能默写；专题笔记并入对应目录；不追求刷题量',
+      items: [
+        { id: 's6-a', text: '主线：慕课网算法与数据结构体系课，已会部分倍速过，只动手写模板' },
+        { id: 's6-b', kind: '产出', text: '拼出 5 篇模板速查 + 3 篇专题（图论最短路径 / 分治回溯 DP 贪心 / BTree Trie 赫夫曼 / Lucene 分词 / CHM BitMap BloomFilter）' },
+        { id: 's6-c', text: '索引 / 分词并入现有 ElasticSearch 笔记', files: ['02-框架与中间件/ElasticSearch/elasticSearch使用篇.md', '02-框架与中间件/ElasticSearch/elasticSearch探究篇.md', '02-框架与中间件/ElasticSearch/ElasticSearch-1.md'] },
+        { id: 's6-d', text: '创建型设计模式并入现有设计模式笔记', file: '01-语言与基础/设计模式/0-设计模式.md' }
+      ]
+    }
+  ];
+
+  function fileChips(item) {
+    var list = [];
+    if (item.file) list.push(item.file);
+    if (item.files) list = list.concat(item.files);
+    return list.map(function (p) {
+      var n = byPath[p];
+      if (!n) return '';
+      var shortTitle = n.title.length > 16 ? n.title.slice(0, 15) + '…' : n.title;
+      return '<a class="fchip" href="' + hrefOf(p) + '" target="_blank" rel="noopener" title="' + esc(n.path) + '"><span class="dot ' + n.status + '"></span>' + esc(shortTitle) + ' · ' + STATUS[n.status].label + '</a>';
+    }).join('');
+  }
+
+  function renderStages() {
+    // 记录展开状态，重绘后恢复；首次渲染默认展开阶段一
+    var existing = document.querySelectorAll('details.stage[data-stage]');
+    var openSet = null;
+    if (existing.length) {
+      openSet = {};
+      existing.forEach(function (d) { if (d.open) openSet[d.dataset.stage] = true; });
+    }
+    var wrap = document.getElementById('stageList');
+    wrap.innerHTML = STAGES.map(function (st, sIdx) {
+      var total = st.items.length;
+      var done = st.items.filter(function (it) { return doneTasks[it.id]; }).length;
+      var pct = total ? Math.round((done / total) * 100) : 0;
+      var open = openSet ? !!openSet[st.id] : sIdx === 0;
+      var items = st.items.map(function (it) {
+        var isDone = !!doneTasks[it.id];
+        var chips = fileChips(it);
+        return '<div class="task' + (isDone ? ' is-done' : '') + '">' +
+          '<button class="task-check' + (isDone ? ' checked' : '') + '" type="button" role="checkbox" aria-checked="' + isDone + '" aria-label="标记完成：' + esc(it.text) + '" data-task="' + it.id + '"></button>' +
+          '<div class="task-main"><span class="task-text">' +
+            (it.kind ? '<span class="kind">' + esc(it.kind) + '</span>' : '') + esc(it.text) +
+            (chips ? '<span class="chips">' + chips + '</span>' : '') +
+            (it.quiz ? '<span class="chips"><a class="fchip" href="#quiz">30 题 →</a></span>' : '') +
+          '</span></div></div>';
+      }).join('');
+      return '<details class="stage" data-stage="' + st.id + '"' + (open ? ' open' : '') + '>' +
+        '<summary>' +
+          '<span class="stage-num">' + st.num + '</span>' +
+          '<span class="stage-info"><span class="stage-name">' + esc(st.name) + (st.id === 's1' ? '<span class="stage-cur">当前阶段</span>' : '') + '</span>' +
+          '<span class="stage-theme">' + esc(st.theme) + '</span></span>' +
+          '<span class="stage-prog"><span class="stage-prog-bar"><i style="width:' + pct + '%"></i></span><span class="stage-prog-txt">' + done + ' / ' + total + '</span></span>' +
+          '<span class="stage-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>' +
+        '</summary>' +
+        '<div class="stage-body">' +
+          '<p class="exit-line"><b>准出：</b>' + esc(st.exit) + '</p>' +
+          items +
+          '<p class="stage-note">勾选仅保存在本浏览器，不回写 ROADMAP.md。</p>' +
+        '</div>' +
+      '</details>';
+    }).join('');
+  }
+
+  /* ---------- quiz ---------- */
+  var QUIZ_GROUPS = [
+    {
+      name: 'Java SE', items: [
+        { n: 1, q: '`List<Object>` 与 `List<?>` 的区别？', a: '前者可 add 任意对象，后者只读（除 null）。' },
+        { n: 2, q: '循环里 `s += x` 有什么问题？', a: '每次生成新对象（JDK8 编译为 StringBuilder，JDK9+ 为 invokedynamic），大循环手写 StringBuilder。' },
+        { n: 3, q: 'String、StringBuilder、StringBuffer 怎么选？', a: '不可变 / 单线程快 / 同步慢。' },
+        { n: 4, q: '只重写 equals 不重写 hashCode 会怎样？', a: 'HashMap、HashSet 查不到值、去重失效。' },
+        { n: 5, q: 'ArrayList 扩容机制？', a: '初始 10，扩容 1.5 倍（`old + old>>1`），add 时检查。' },
+        { n: 6, q: '`Integer a=127,b=127; a==b` 与 128 相比？', a: '前者 true（-128~127 缓存），后者 false。' },
+        { n: 7, q: 'HashMap（JDK8）put 流程？', a: 'hash 扰动 → 桶下标 → 尾插 / 树化（桶 ≥ 8 且容量 ≥ 64）→ 扩容 2 倍。' },
+        { n: 8, q: '类继承父类方法又实现接口 default 方法，调哪个？', a: '父类优先。' },
+        { n: 9, q: '反射怎么拿 Class？能访问 private 吗？', a: '`forName` / `getClass` / `.class`；`setAccessible(true)` 可以。' },
+        { n: 10, q: '泛型擦除带来哪些限制？', a: '不能 `new T[]`、不能 `instanceof`、不能 catch 泛型异常。' }
+      ]
+    },
+    {
+      name: '异常与工程', items: [
+        { n: 11, q: 'checked 与 unchecked 区别？', a: '继承 Exception 须声明或捕获；RuntimeException 不强制。' },
+        { n: 12, q: 'try-with-resources 做什么？finally 里 return 会怎样？', a: '自动逆序关闭；return 会覆盖 try 的返回或异常。' },
+        { n: 13, q: '多个 catch 的顺序？', a: '子类在前，否则编译报错。' },
+        { n: 14, q: '什么时候可以吞异常？', a: '只有确认无害且已记日志时；否则包装后抛出保留现场。' },
+        { n: 15, q: '`log.error("x" + e)` 与 `log.error("x", e)` 区别？', a: '前者只打印 `e.toString()`，没有堆栈。' }
+      ]
+    },
+    {
+      name: 'Maven', items: [
+        { n: 16, q: '`dependencyManagement` 与 `dependencies` 区别？', a: '前者只声明版本不引入，子模块可省版本。' },
+        { n: 17, q: '`package` 与 `install` 区别？`-DskipTests` 与 `-Dmaven.test.skip=true` 区别？', a: '后者装进本地仓库；后者连测试编译都跳过。' },
+        { n: 18, q: '依赖冲突怎么查？scope 有哪些？', a: '`mvn dependency:tree`；compile / test / provided / runtime / system / import。' },
+        { n: 19, q: 'SNAPSHOT 有什么不同？', a: '每次构建重新拉取，release 走缓存。' }
+      ]
+    },
+    {
+      name: 'Spring Boot', items: [
+        { n: 20, q: '`@SpringBootApplication` 是哪三个注解？', a: '`@SpringBootConfiguration` + `@EnableAutoConfiguration` + `@ComponentScan`。' },
+        { n: 21, q: '自动配置怎么工作？', a: '启动加载自动配置类（Boot 2 用 `spring.factories`），由 `@ConditionalOnClass` / `@ConditionalOnMissingBean` 决定生效。' },
+        { n: 22, q: 'singleton bean 注入 prototype bean 会怎样？', a: '只注入一次，之后一直是同一个实例；需 `ObjectProvider` 每次取。' },
+        { n: 23, q: '构造器注入 vs 字段注入？构造器注入的循环依赖为什么报错？', a: '字段注入靠三级缓存解决；构造器注入在实例化阶段就卡死，无法解决。' },
+        { n: 24, q: '`@Configuration` + `@Bean` 与 `@Component` 区别？', a: '前者经 CGLIB 增强，保证 `@Bean` 方法单例。' },
+        { n: 25, q: 'profile 配置叠加规则？怎么读自定义配置？', a: 'profile 覆盖 base 同名项；`@Value` / `@ConfigurationProperties`。' }
+      ]
+    },
+    {
+      name: '测试', items: [
+        { n: 26, q: '`@SpringBootTest` / `@WebMvcTest` / 纯 JUnit 怎么选？', a: '起全量上下文 / 只加载 MVC + MockMvc / 不启容器最快。' },
+        { n: 27, q: '`@Mock` 与 `@InjectMocks` 做什么？`doThrow` 与 `when` 何时用？', a: '造替身 / 注入被测对象；void 方法或 spy 用 `doThrow`。' },
+        { n: 28, q: '测 `@Transactional` 方法要注意什么？', a: '测试类上的 `@Transactional` 会自动回滚，注意嵌套与传播行为。' }
+      ]
+    },
+    {
+      name: '事务', items: [
+        { n: 29, q: '`@Transactional` 失效的 5 种场景？', a: '非 public、自调用不走代理、异常被吞、final / static、非 Spring 管理对象。' },
+        { n: 30, q: '同一事务「先改再查」读到旧值，可能原因？', a: 'FlushMode=COMMIT 未刷新、`@Modifying` 未 clear、读写分离读从库、走了 MyBatis / Redis 缓存。' }
+      ]
+    }
+  ];
+  function renderQuiz() {
+    document.getElementById('quizBody').innerHTML = QUIZ_GROUPS.map(function (g) {
+      return '<div class="quiz-group"><h3>' + esc(g.name) + '<span>' + g.items.length + ' 题</span></h3><div class="q-grid">' +
+        g.items.map(function (it) {
+          return '<details class="q"><summary><span class="q-num">' + String(it.n).padStart(2, '0') + '</span>' +
+            '<span class="q-q">' + inline(it.q) + '</span><span class="q-hint">看答案</span></summary>' +
+            '<div class="q-a">' + inline(it.a) + '</div></details>';
+        }).join('') + '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- global events ---------- */
+  document.addEventListener('click', function (e) {
+    var taskBtn = e.target.closest('[data-task]');
+    if (taskBtn) {
+      e.preventDefault();
+      toggleTask(taskBtn.dataset.task);
+      // 主卡片里的按钮被重绘，其余无需滚动
+      return;
+    }
+    var resetBtn = e.target.closest('[data-reset-checks]');
+    if (resetBtn) {
+      resetChecks();
+      return;
+    }
+    var copyBtn = e.target.closest('[data-copy]');
+    if (copyBtn) {
+      copyText(copyBtn.dataset.copy).then(function (ok) {
+        toast(ok ? '已复制路径' : '复制失败，请手动复制');
+      });
+      return;
+    }
+    var noteMain = e.target.closest('.note-main');
+    if (noteMain) {
+      var note = noteMain.closest('.note');
+      var detail = note.querySelector('.note-detail');
+      var willOpen = !note.classList.contains('open');
+      note.classList.toggle('open', willOpen);
+      noteMain.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (detail) detail.hidden = !willOpen;
+      return;
+    }
+    var catBtn = e.target.closest('.cat-card');
+    if (catBtn) {
+      var cat = catBtn.dataset.cat;
+      noteState.cat = (noteState.cat === cat) ? 'all' : cat;
+      noteState.status = 'all';
+      noteState.q = '';
+      document.getElementById('searchInput').value = '';
+      syncToolbar();
+      syncCategoryCards();
+      renderNotes();
+      document.getElementById('notes').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+  });
+
+  /* ---------- boot ---------- */
+  renderHero();
+  renderNext();
+  renderCategories();
+  initNotes();
+  renderStages();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
